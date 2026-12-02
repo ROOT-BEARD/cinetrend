@@ -4,6 +4,8 @@ import { Button, Card, IconSearch } from "@heroui/react";
 import DataBarChart from "../componets/Charts/DataBarChart";
 import type { SearchData } from "../types/database";
 import SelecetionBox from "../componets/Input/SelectionBox";
+import { getRandomSearch } from "../services/testingService";
+import React from "react";
 
 export default function AdminDashboard(){
     // the current parameter to search for
@@ -112,6 +114,7 @@ export default function AdminDashboard(){
                 {currentSearch.length > 0 ? <DataBarChart data={currentSearch}/>:<div className="h-full flex justify-center items-center">NO DATA FOUND</div>}
                 <Button className='px-25 py-7' onClick={handleSearch}><IconSearch className="size-8"/></Button>
             </Card>
+            <Button onClick={c=>{console.log(getRandomSearch())}}/>
         </div>
     );
 }

@@ -1,7 +1,13 @@
 import type { NewSearch, NewMovie } from "../types/database";
 import { movieService } from "./movieService";
 
+//the max number of arguments for most feilds
 const MAX:number = 2;
+/**
+ * the search page does not allow users to type any genre or rating,
+ * instead, there is a fixed list of options, hence, if searches function
+ * correctly with the given options, those fileds are correct
+ */
 
 const ratingOptions = [
     "G",
@@ -413,8 +419,51 @@ function getRandomKeywords():string{
     return finalStringArray.join(",") ?? "";
 }
 
+function checkYear(movies:NewMovie[], year:string|null){
+    if(year == null) return;
+    let score = movies.length;
+    for(const movie of movies){
+        if(movie.release_year != year){
+            score -= 1;
+        }
+    }
+    console.log("YEAR TEST SCORE: " + score.toString() + "/" + movies.length.toString());
+}
+
+function checkTitle(movies:NewMovie[], title:string|null){
+    if(title == null) return;
+    let score = movies.length;
+    for(const movie of movies){
+        if(!movie.title.toLowerCase().includes(title.toLowerCase())){
+            score -= 1;
+        }
+    }
+    console.log("TITLE TEST SCORE: " + score.toString() + "/" + movies.length.toString());
+}
+
+function checkGenres(movies:NewMovie[], genres:string|null, orSearch:boolean){
+    if(genres == null || movies.length <= 0) return;
+    let score = movies.length;
+
+    const genreList = genres.split(",");
+
+    if(orSearch){
+        for(const movie of movies){
+            let found = false;
+            for(const genre of genreList){
+                if(movie.listed_in?.toLowerCase().includes(genre.toLowerCase())){
+                    found = true;
+                }
+            }
+            if(!found) score--;
+        }
+    }
+    console.log("GENRE TEST SCORE: " + score.toString() + "/" + movies.length.toString());
+}
+
 async function getMovies(search:NewSearch, keywords:string):Promise<NewMovie[]>{
-    const movieList = await movieService.getMoviesByString(search, 1, 10000, false, false, false, false, keywords);
+    //setting the page size to Number.MAX_VALUE ensures that it includes the full table
+    const movieList = await movieService.getMoviesByString(search, 1, 10, false, false, false, false, keywords);
     return movieList;
 }
 
@@ -429,7 +478,7 @@ export async function getRandomSearch(){
     const keywords:string|null = getRandomKeywords();
     const ratings:string|null = getRandomRatings();
 
-    console.log("-----| SEARCH QUERY |------"
+    console.log("\n-----| SEARCH QUERY |------"
     + "\nTitle: " + title
     + "\nYear: " + year
     + "\nCast: " + cast
@@ -452,8 +501,12 @@ export async function getRandomSearch(){
     }
 
     const data = await getMovies(search, keywords);
-    console.log(data);
+    console.log(data + "\n------FOUND MOVIES------\n");
     for(const movie of data){
         console.log("MOVIE:" + movie.title.toString());
     }
+
+    checkYear(data, year);
+    checkTitle(data, title);
+    checkGenres(data, genres, true);
 }

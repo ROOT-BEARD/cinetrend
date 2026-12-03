@@ -1,7 +1,7 @@
-import { truncateByDomain } from "recharts/types/util/ChartUtils";
-import type { NewSearch } from "../types/database";
+import type { NewSearch, NewMovie } from "../types/database";
 import { movieService } from "./movieService";
-import { Database } from "@gravity-ui/icons";
+
+const MAX:number = 2;
 
 const ratingOptions = [
     "G",
@@ -227,6 +227,15 @@ const descriptionKeywordOptions = [
     "s".repeat(500),
 ];
 
+function leaveBlank():boolean{
+    const num:number = getRandomInteger(0, 10);
+    if(num <= 5){
+        return true;
+    }else{
+        return false;
+    }  
+}
+
 //gets a randome integer within a range minNumber-maxNumber
 function getRandomInteger(minNumber:number, maxNumber:number):number{
     const min = Math.ceil(minNumber);
@@ -235,9 +244,11 @@ function getRandomInteger(minNumber:number, maxNumber:number):number{
 }
 
 //gets random ratings to search for
-function getRandomRatings():string{
+function getRandomRatings():string|null{
+    if(leaveBlank()) return null;
+
     //get a random amount for the number of ratings
-    const length = getRandomInteger(0, 3);
+    const length = getRandomInteger(0, MAX);
     const ratings: Map<string, number> = new Map();
     //loop for the random length, add the rating 
     for(let i = 0; i < length;){
@@ -257,17 +268,16 @@ function getRandomRatings():string{
     return finalStringArray.join(",") ?? "";
 }
 //generates a random year betwen 1990 and 2027, returns it as a string
-function getRandomYear():string{
-    let useYear:number = getRandomInteger(0,1);
-    if(useYear == 0){
-        return "";
-    } 
+function getRandomYear():string|null{
+    if(leaveBlank()) return null;
+
     return getRandomInteger(1990, 2027).toString();
 }
 //geneates a random country string, seperating countries by ","
-function getRandomCountries():string{
+function getRandomCountries():string|null{
+    if(leaveBlank()) return null;
     //get a random amount for the number of countries
-    const length = getRandomInteger(0, 2);
+    const length = getRandomInteger(0, MAX);
     const countries: Map<string, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -288,9 +298,10 @@ function getRandomCountries():string{
 }
 
 //geneates a random genre string, seperating genres by ","
-function getRandomGenres():string{
+function getRandomGenres():string|null{
+    if(leaveBlank()) return null;
     //get a random amount for the number of genres
-    const length = getRandomInteger(0, 2);
+    const length = getRandomInteger(0, MAX);
     const genres: Map<string, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -310,9 +321,10 @@ function getRandomGenres():string{
     return finalStringArray.join(",") ?? "";
 }
 //geneates a random cast string, seperating actors by ","
-function getRandomCast():string{
+function getRandomCast():string|null{
+    if(leaveBlank()) return null;
     //get a random amount for the number of actors
-    const length = getRandomInteger(0, 3);
+    const length = getRandomInteger(0, MAX);
     const actors: Map<string, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -332,9 +344,10 @@ function getRandomCast():string{
     return finalStringArray.join(",") ?? "";
 }
 //geneates a random director string, seperating directors by ","
-function getRandomDirectors():string{
+function getRandomDirectors():string|null{
+    if(leaveBlank()) return null;
     //get a random amount for the number of directors
-    const length = getRandomInteger(0, 3);
+    const length = getRandomInteger(0, MAX);
     const directors: Map<string, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -354,9 +367,10 @@ function getRandomDirectors():string{
     return finalStringArray.join(",") ?? "";
 }
 //geneates a random title string
-function getRandomTitle():string{
+function getRandomTitle():string|null{
+    if(leaveBlank()) return null;
     //get a random amount for the number of keywords
-    const length = getRandomInteger(0, 2);
+    const length = getRandomInteger(0, 1);
     const keywords: Map<string, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -377,8 +391,9 @@ function getRandomTitle():string{
 }
 //geneates a random keyword string, seperating keywords by ","
 function getRandomKeywords():string{
+    if(leaveBlank()) return "";
     //get a random amount for the number of keywords
-    const length = getRandomInteger(0, 3);
+    const length = getRandomInteger(0, MAX);
     const keywords: Map<string, number> = new Map();
     //loop for the random length, add the keyword 
     for(let i = 0; i < length;){
@@ -398,16 +413,21 @@ function getRandomKeywords():string{
     return finalStringArray.join(",") ?? "";
 }
 
+async function getMovies(search:NewSearch, keywords:string):Promise<NewMovie[]>{
+    const movieList = await movieService.getMoviesByString(search, 1, 10000, false, false, false, false, keywords);
+    return movieList;
+}
+
 //create a random search, and veryify it
-export async function getRandomSearch():Promise<void>{
-    const title:string = getRandomTitle();
-    const year:string = getRandomYear();
-    const cast:string = getRandomCast();
-    const directors:string = getRandomDirectors();
-    const genres:string = getRandomGenres();
-    const countries:string = getRandomCountries();
-    const keywords:string = getRandomKeywords();
-    const ratings:string = getRandomRatings();
+export async function getRandomSearch(){
+    const title:string|null = getRandomTitle();
+    const year:string|null = getRandomYear();
+    const cast:string|null = getRandomCast();
+    const directors:string|null = getRandomDirectors();
+    const genres:string|null = getRandomGenres();
+    const countries:string|null = getRandomCountries();
+    const keywords:string|null = getRandomKeywords();
+    const ratings:string|null = getRandomRatings();
 
     console.log("-----| SEARCH QUERY |------"
     + "\nTitle: " + title
@@ -417,7 +437,7 @@ export async function getRandomSearch():Promise<void>{
     + "\nGenres: " + genres
     + "\nCountries: " + countries
     + "\nDescription Keywords: " + keywords
-    + "\mRatings: " + ratings);
+    + "\nRatings: " + ratings);
 
     const search: NewSearch = {
         uid: null,
@@ -428,14 +448,12 @@ export async function getRandomSearch():Promise<void>{
         type: "All",
         rating: ratings,
         country: countries,
-        //if the relase year is an integer is an intenger, and it is between 1900 and 2028, it is valid and add it to the search
-        //otherwise make it null
         release_year: Number(year)
     }
 
-    const movieList = await movieService.getMoviesByString(search, 0, 10000, false, false, false, false, keywords);
-
-    for(movie:D){
-
+    const data = await getMovies(search, keywords);
+    console.log(data);
+    for(const movie of data){
+        console.log("MOVIE:" + movie.title.toString());
     }
 }

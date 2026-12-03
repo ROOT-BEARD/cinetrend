@@ -74,6 +74,10 @@ export default function AdminDashboard(){
         "10"
     ]
 
+    const handleTest = async() => {
+        await getRandomSearch()
+    }
+
     return(
         <div className="w-screen md:h-screen h-full flex justify-center items-center">
             <Card variant="secondary" className="flex items-center md:h-15/16 md:w-3/4 w-full items-center">
@@ -114,7 +118,7 @@ export default function AdminDashboard(){
                 {currentSearch.length > 0 ? <DataBarChart data={currentSearch}/>:<div className="h-full flex justify-center items-center">NO DATA FOUND</div>}
                 <Button className='px-25 py-7' onClick={handleSearch}><IconSearch className="size-8"/></Button>
             </Card>
-            <Button onClick={c=>{console.log(getRandomSearch())}}/>
+            <Button onClick={c=>handleTest()}/>
         </div>
     );
 }

@@ -12,7 +12,7 @@ const ratingOptions = [
     "TV-MA",
 ];
 
-  const genreOptions = [
+const genreOptions = [
     "Action & Adventure",
     "Anime Features",
     "Anime Series",
@@ -121,6 +121,108 @@ const countryOptions = [
     "Vietnam",
 ];
 
+const castOptions = [
+    "Zoe Saldaña",
+    "Scarlett Johansson",
+    "Chris Pratt",
+    "Samuel L. Jackson",
+    "Robert Downey, Jr.",
+    "Tom Holland",
+    "Tom Cruise",
+    "Chris Hemsworth",
+    "Tom Hanks",
+    "Vin Diesel",
+    "Dwayne Johnson",
+    "Chris Evans",
+    "Bradley Cooper",
+    "Johnny Depp",
+    "Mark Ruffalo",
+    "Emma Watson",
+    "Dave Bautista",
+    "Will\n Smith",
+    "Daniel Radcliffe",
+    "       Steve Carell   ",
+    "Jack Black      ",
+    "      Sam Worthington",
+    "   ",
+    "",
+    "\n",
+    "",
+    "\t",
+    "\b",
+    null,
+    "s".repeat(500),
+];
+
+const directorOptions = [
+    "Steven Spielberg",
+    "Walt Disney",
+    "Alfred Hitchcock",
+    "George Lucas",
+    "Martin Scorsese",
+    "Tim Burton",
+    "Ron Howard",
+    "Quentin Tarantino",
+    " James Cameron  ",
+    "Spike Lee   ",
+    "           Christopher Nolan",
+    "   ",
+    "",
+    "\n",
+    "",
+    "\t",
+    "\b",
+    null,
+    "s".repeat(500),
+];
+
+const titleOptions = [
+    "man",
+    "WomEn",
+    "super",
+    "power",
+    "kung-fu",
+    "the",
+    "that",
+    "wild\n Dog",
+    "Tell",
+    "Me",
+    "WorlD",
+    "free",
+    "play",
+    "  miss",
+    "  hero      ",
+    "   ",
+    "",
+    "\n",
+    "",
+    "\t",
+    "\b",
+    null,
+    "s".repeat(500),
+];
+
+const descriptionKeywordOptions = [
+    "when",
+    "fire",
+    "water",
+    "end",
+    "of",
+    "all",
+    "we know",
+    "when a lost",
+    "for the first",
+    "  miss",
+    "  hero      ",
+    "   ",
+    "",
+    "\n",
+    "",
+    "\t",
+    "\b",
+    null,
+    "s".repeat(500),
+];
 
 //gets a randome integer within a range minNumber-maxNumber
 function getRandomInteger(minNumber:number, maxNumber:number):number{
@@ -162,7 +264,7 @@ function getRandomYear():String{
 //geneates a random country string, seperating countries by ","
 function getRandomCountries():String{
     //get a random amount for the number of countries
-    const length = getRandomInteger(0, 3);
+    const length = getRandomInteger(0, 2);
     const countries: Map<String, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -185,7 +287,7 @@ function getRandomCountries():String{
 //geneates a random genre string, seperating genres by ","
 function getRandomGenres():String{
     //get a random amount for the number of genres
-    const length = getRandomInteger(0, 3);
+    const length = getRandomInteger(0, 2);
     const genres: Map<String, number> = new Map();
     //loop for the random length, add the country 
     for(let i = 0; i < length;){
@@ -204,8 +306,111 @@ function getRandomGenres():String{
     //return the final genre array joined with ',' to give a single string list
     return finalStringArray.join(",") ?? "";
 }
+//geneates a random cast string, seperating actors by ","
+function getRandomCast():String{
+    //get a random amount for the number of actors
+    const length = getRandomInteger(0, 3);
+    const actors: Map<String, number> = new Map();
+    //loop for the random length, add the country 
+    for(let i = 0; i < length;){
+        let currentActor:string = castOptions.at(getRandomInteger(0, castOptions.length - 1)) ?? "";
+        //loop until it gets a unqie country that is not already in actors
+        if(!actors.has(currentActor)){
+            actors.set(currentActor, 1);
+            i++;
+        }
+    }
+    // create an array and push each element in the actors map to it
+    let finalStringArray = [];
+    for(const [actor] of actors){
+            finalStringArray.push(actor);
+    }
+    //return the final actor array joined with ',' to give a single string list
+    return finalStringArray.join(",") ?? "";
+}
+//geneates a random director string, seperating directors by ","
+function getRandomDirectors():String{
+    //get a random amount for the number of directors
+    const length = getRandomInteger(0, 3);
+    const directors: Map<String, number> = new Map();
+    //loop for the random length, add the country 
+    for(let i = 0; i < length;){
+        let currentDirector:string = directorOptions.at(getRandomInteger(0, directorOptions.length - 1)) ?? "";
+        //loop until it gets a unqie country that is not already in directors
+        if(!directors.has(currentDirector)){
+            directors.set(currentDirector, 1);
+            i++;
+        }
+    }
+    // create an array and push each element in the directors map to it
+    let finalStringArray = [];
+    for(const [director] of directors){
+            finalStringArray.push(director);
+    }
+    //return the final director array joined with ',' to give a single string list
+    return finalStringArray.join(",") ?? "";
+}
+//geneates a random title string
+function getRandomTitle():String{
+    //get a random amount for the number of keywords
+    const length = getRandomInteger(0, 2);
+    const keywords: Map<String, number> = new Map();
+    //loop for the random length, add the country 
+    for(let i = 0; i < length;){
+        let currentKeyword:string = titleOptions.at(getRandomInteger(0, titleOptions.length - 1)) ?? "";
+        //loop until it gets a unqie country that is not already in keywords
+        if(!keywords.has(currentKeyword)){
+            keywords.set(currentKeyword, 1);
+            i++;
+        }
+    }
+    // create an array and push each element in the keywords map to it
+    let finalStringArray = [];
+    for(const [keyword] of keywords){
+            finalStringArray.push(keyword);
+    }
+    //return the final keyword array joined with ' ' to give a single string
+    return finalStringArray.join(" ") ?? "";
+}
+//geneates a random keyword string, seperating keywords by ","
+function getRandomKeywords():String{
+    //get a random amount for the number of keywords
+    const length = getRandomInteger(0, 3);
+    const keywords: Map<String, number> = new Map();
+    //loop for the random length, add the keyword 
+    for(let i = 0; i < length;){
+        let currentKeyword:string = descriptionKeywordOptions.at(getRandomInteger(0, descriptionKeywordOptions.length - 1)) ?? "";
+        //loop until it gets a unqie country that is not already in keywords
+        if(!keywords.has(currentKeyword)){
+            keywords.set(currentKeyword, 1);
+            i++;
+        }
+    }
+    // create an array and push each element in the keywords map to it
+    let finalStringArray = [];
+    for(const [keyword] of keywords){
+            finalStringArray.push(keyword);
+    }
+    //return the final director array joined with ',' to give a single string list
+    return finalStringArray.join(",") ?? "";
+}
 
+//create a random search, and veryify it
 export function getRandomSearch():void{
-    console.log(getRandomRatings().toString(), getRandomYear());
-    console.log(getRandomCountries().toString(), getRandomGenres().toString());
+    const title:String = getRandomTitle();
+    const year:String = getRandomYear();
+    const cast:String = getRandomCast();
+    const directors:String = getRandomDirectors();
+    const genres:String = getRandomGenres();
+    const countries:String = getRandomCountries();
+    const keywords:String = getRandomKeywords();
+
+    console.log("-----| SEARCH QUERY |------"
+    + "\nTitle: " + title
+    + "\nYear: " + year
+    + "\nCast: " + cast
+    + "\nDirectors: " + directors
+    + "\nGenres: " + genres
+    + "\nCountries: " + countries
+    + "\nDescription Keywords: " + keywords);
 }

@@ -135,7 +135,7 @@ const castOptions = [
     "Scarlett Johansson",
     "Chris Pratt",
     "Samuel L. Jackson",
-    "Robert Downey, Jr.",
+    "Robert Downey Jr.",
     "Tom Holland",
     "Tom Cruise",
     "Chris Hemsworth",
@@ -235,7 +235,7 @@ const descriptionKeywordOptions = [
 
 function leaveBlank():boolean{
     const num:number = getRandomInteger(0, 10);
-    if(num <= 5){
+    if(num <= 7){
         return true;
     }else{
         return false;
@@ -420,50 +420,287 @@ function getRandomKeywords():string{
 }
 
 function checkYear(movies:NewMovie[], year:string|null){
-    if(year == null) return;
+    if(year == null || movies.length <= 0){
+        console.log("YEAR TEST SCORE: 100%");
+        return
+    };
     let score = movies.length;
     for(const movie of movies){
         if(movie.release_year != year){
             score -= 1;
         }
     }
-    console.log("YEAR TEST SCORE: " + score.toString() + "/" + movies.length.toString());
+    console.log("YEAR TEST SCORE: " +  (score / movies.length) * 100 + "%");
 }
 
 function checkTitle(movies:NewMovie[], title:string|null){
-    if(title == null) return;
+    if(title == null || movies.length <= 0){
+        console.log("TITLE TEST SCORE: 100%");
+        return
+    };
     let score = movies.length;
     for(const movie of movies){
         if(!movie.title.toLowerCase().includes(title.toLowerCase())){
             score -= 1;
         }
     }
-    console.log("TITLE TEST SCORE: " + score.toString() + "/" + movies.length.toString());
+    console.log("TITLE TEST SCORE: " +  (score / movies.length) * 100 + "%");
 }
 
+//checks to ensure all passed in movies macth genre query
 function checkGenres(movies:NewMovie[], genres:string|null, orSearch:boolean){
-    if(genres == null || movies.length <= 0) return;
+    //if there are no passed in genres or movies, retun
+    if(genres == null || movies.length <= 0){
+        console.log("GENRE TEST SCORE: 100%")
+        return;
+    }
+    //get a score which is the count of movies by defult
     let score = movies.length;
+    //split the genres into an array
+    const genreList:string[] = genres.split(",");
 
-    const genreList = genres.split(",");
-
+    // checks if it is an or search or not
     if(orSearch){
+        //loops for each movie
         for(const movie of movies){
+            //found is false by defult
             let found = false;
+            //loop for each genre
             for(const genre of genreList){
+                //if the movie list_in(aka genres) includes the current genre, mark found as true
                 if(movie.listed_in?.toLowerCase().includes(genre.toLowerCase())){
                     found = true;
+                    break;
                 }
             }
+            //if no match was found subtract from the score
             if(!found) score--;
         }
+    }else{
+        //makes sure that each movie contains all genres
+        for(const movie of movies){
+            for(const genre of genreList){
+                //if a movie is missing any genre, subtract from score, and break 
+                if(!movie.listed_in?.toLowerCase().includes(genre.toLowerCase())){
+                    score--;
+                    break;   
+                }
+            }
+        }
     }
-    console.log("GENRE TEST SCORE: " + score.toString() + "/" + movies.length.toString());
+    //log the score result
+    console.log("GENRE TEST SCORE: " +  (score / movies.length) * 100 + "%");
+}
+
+//checks to ensure all passed in movies macth director query
+function checkDirectors(movies:NewMovie[], directors:string|null, orSearch:boolean){
+    //if there are no passed in directors or movies, retun
+    if(directors == null || movies.length <= 0){
+        console.log("DIRECTOR TEST SCORE: 100%")
+        return;
+    }
+    //get a score which is the count of movies by defult
+    let score = movies.length;
+    //split the directors into an array
+    const directorList:string[] = directors.split(",").map((d)=>d.trim()).filter(Boolean) ?? [];
+
+    if(directorList.length == 0){
+        console.log("DIRECTOR TEST SCORE: 100%")
+        return;
+    }
+
+    // checks if it is an or search or not
+    if(orSearch){
+        //loops for each movie
+        for(const movie of movies){
+            //found is false by defult
+            let found = false;
+            //loop for each director
+            for(const director of directorList){
+                //if the movie directors includes the current director, mark found as true
+                if(movie.director?.toLowerCase().includes(director.toLowerCase())){
+                    found = true;
+                    break;
+                }
+            }
+            //if no match was found subtract from the score
+            if(!found) score--;
+        }
+    }else{
+        //makes sure that each movie contains all directors
+        for(const movie of movies){
+            for(const director of directorList){
+                //if a movie is missing any genre, subtract from score, and break 
+                if(!movie.director?.toLowerCase().includes(director.toLowerCase())){
+                    score--;
+                    break;   
+                }
+            }
+        }
+    }
+    //log the score result
+    console.log("DIRECTOR TEST SCORE: " +  (score / movies.length) * 100 + "%");
+}
+//checks to ensure all passed in movies macth cast query
+function checkCast(movies:NewMovie[], cast:string|null, orSearch:boolean){
+    //if there are no passed in cast or movies, retun
+    if(cast == null || movies.length <= 0){
+        console.log("CAST TEST SCORE: 100%")
+        return;
+    }
+    //get a score which is the count of movies by defult
+    let score = movies.length;
+    //split the cast into an array
+    const castList:string[] = cast.split(",").map((d)=>d.trim()).filter(Boolean) ?? [];
+    if(castList.length == 0){
+        console.log("CAST TEST SCORE: 100%")
+        return;
+    }
+
+    // checks if it is an or search or not
+    if(orSearch){
+        //loops for each movie
+        for(const movie of movies){
+            //found is false by defult
+            let found = false;
+            //loop for each cast
+            for(const cast of castList){
+                //if the movie cast includes the current cast, mark found as true
+                if(movie.cast && movie.cast.toLowerCase().includes(cast.toLowerCase().trim())){
+                    found = true;
+                    break;
+                }
+            }
+            //if no match was found subtract from the score
+            if(!found) score--;
+        }
+    }else{
+        //makes sure that each movie contains all cast
+        for(const movie of movies){
+            for(const cast of castList){
+                //if a movie is missing any genre, subtract from score, and break 
+                if(movie.cast && !movie.cast.toLowerCase().includes(cast.toLowerCase())){
+                    score--;
+                    break;   
+                }
+            }
+        }
+    }
+    //log the score result
+    console.log("CAST TEST SCORE: " +  (score / movies.length) * 100 + "%");
+}
+//checks to ensure all passed in movies macth country query
+function checkCountries(movies:NewMovie[], countries:string|null, orSearch:boolean){
+    //if there are no passed in country or movies, retun
+    if(countries == null || movies.length <= 0){
+        console.log("COUNTRY TEST SCORE: 100%")
+        return;
+    }
+    //get a score which is the count of movies by defult
+    let score = movies.length;
+    //split the countries into an array
+    const countryList:string[] = countries.split(",").map((d)=>d.trim()).filter(Boolean) ?? [];
+
+    // checks if it is an or search or not
+    if(orSearch){
+        //loops for each movie
+        for(const movie of movies){
+            //found is false by defult
+            let found = false;
+            //loop for each cast
+            for(const country of countryList){
+                //if the movie cast includes the current cast, mark found as true
+                if(movie.country && movie.country.toLowerCase().includes(country.toLowerCase())){
+                    found = true;
+                    break;
+                }
+            }
+            //if no match was found subtract from the score
+            if(!found) score--;
+        }
+    }else{
+        //makes sure that each movie contains all cast
+        for(const movie of movies){
+            for(const country of countryList){
+                //if a movie is missing any genre, subtract from score, and break 
+                if(movie.country && !movie.country.toLowerCase().includes(country.toLowerCase())){
+                    score--;
+                    break;   
+                }
+            }
+        }
+    }
+    //log the score result
+    console.log("COUNTRY TEST SCORE: " +  (score / movies.length) * 100 + "%");
+}
+//checks to ensure all passed in movies macth keyword query
+function checkKeywords(movies:NewMovie[], keywords:string|null){
+    //if there are no passed in keyword or movies, retun
+    if(keywords == null || movies.length <= 0){
+        console.log("KEYWORD TEST SCORE: 100%")
+        return;
+    }
+    //get a score which is the count of movies by defult
+    let score = movies.length;
+    //split the countries into an array
+    const keywordList:string[] = keywords.split(",").map((k)=>k.trim()).filter(Boolean) ?? [];
+    if(keywordList.length == 0){
+        console.log("KEYWORD TEST SCORE: 100%")
+        return;
+    }
+
+    //loops for each movie
+    for(const movie of movies){
+        //found is false by defult
+        let found = false;
+        //loop for each cast
+        for(const keyword of keywordList){
+            //if the movie cast includes the current cast, mark found as true
+            if(movie.description?.toLowerCase().includes(keyword.toLowerCase())){
+                found = true;
+                break;
+            }
+        }
+        //if no match was found subtract from the score
+        if(!found) score--;
+    }
+    //log the score result
+    console.log("KEYWORD TEST SCORE: " +  (score / movies.length) * 100 + "%");
+}
+//checks to ensure all passed in movies macth ratings query
+function checkRatings(movies:NewMovie[], ratings:string|null){
+    //if there are no passed in rating or movies, return
+    if(ratings == null || movies.length <= 0){
+        console.log("RATINGS TEST SCORE: 100%")
+        return;
+    }
+    //get a score which is the count of movies by defult
+    let score = movies.length;
+    //split the countries into an array
+    const ratingList:string[] = ratings.split(",");
+    if(ratingList.length === 0)
+    //loops for each movie
+    for(const movie of movies){
+        //found is false by defult
+        let found = false;
+        //loop for each cast
+        for(const rating of ratingList){
+            //if the movie cast includes the current cast, mark found as true
+            if(movie.rating?.toLowerCase().includes(rating.toLowerCase())){
+                found = true;
+                break;
+            }
+        }
+        //if no match was found subtract from the score
+        if(!found) score--;
+    }
+    //log the score result
+    console.log("RATING TEST SCORE: " +  (score / movies.length) * 100 + "%");
 }
 
 async function getMovies(search:NewSearch, keywords:string):Promise<NewMovie[]>{
     //setting the page size to Number.MAX_VALUE ensures that it includes the full table
-    const movieList = await movieService.getMoviesByString(search, 1, 10, false, false, false, false, keywords);
+    const movieList = await movieService.getMoviesByString(search, 1, 10, true, false, false, false, keywords);
     return movieList;
 }
 
@@ -508,5 +745,10 @@ export async function getRandomSearch(){
 
     checkYear(data, year);
     checkTitle(data, title);
-    checkGenres(data, genres, true);
+    checkGenres(data, genres, false);
+    checkDirectors(data, directors, false);
+    checkCast(data, cast, false);
+    checkCountries(data, countries, false);
+    checkKeywords(data, keywords);
+    checkRatings(data, ratings);
 }

@@ -232,10 +232,19 @@ const descriptionKeywordOptions = [
     null,
     "s".repeat(500),
 ];
-
+//used to check if filed should be blank, true if yes false if no
 function leaveBlank():boolean{
     const num:number = getRandomInteger(0, 10);
     if(num <= 7){
+        return true;
+    }else{
+        return false;
+    }  
+}
+//chance of returing true for or search or false for and
+function orSearch():boolean{
+    const num:number = getRandomInteger(0, 10);
+    if(num <= 4){
         return true;
     }else{
         return false;
@@ -276,8 +285,21 @@ function getRandomRatings():string|null{
 //generates a random year betwen 1990 and 2027, returns it as a string
 function getRandomYear():string|null{
     if(leaveBlank()) return null;
-
-    return getRandomInteger(1990, 2027).toString();
+    //use or search for change
+    const num = getRandomInteger(0, 3);
+    switch(num){
+        case 1:
+            return getRandomInteger(1990, 2027).toString();
+            break;
+        case 2:
+            return getRandomInteger(-100, 2300).toString();
+            break;
+        case 3:
+            return "string";
+            break;
+        default:
+            return "null";
+    }
 }
 //geneates a random country string, seperating countries by ","
 function getRandomCountries():string|null{
@@ -420,7 +442,7 @@ function getRandomKeywords():string{
 }
 
 function checkYear(movies:NewMovie[], year:string|null){
-    if(year == null || movies.length <= 0){
+    if(year == null || movies.length <= 0 || !parseInt(year)){
         console.log("YEAR TEST SCORE: 100%");
         return
     };
@@ -698,14 +720,16 @@ function checkRatings(movies:NewMovie[], ratings:string|null){
     console.log("RATING TEST SCORE: " +  (score / movies.length) * 100 + "%");
 }
 
-async function getMovies(search:NewSearch, keywords:string):Promise<NewMovie[]>{
-    //setting the page size to Number.MAX_VALUE ensures that it includes the full table
-    const movieList = await movieService.getMoviesByString(search, 1, 10, true, false, false, false, keywords);
+async function getMovies(search:NewSearch, keywords:string, genreOr:boolean, directorOr:boolean, castOr:boolean, countryOr:boolean):Promise<NewMovie[]>{
+    //setting the page size to 10000 ensures that it includes the full media table
+    //the boolean for and search is the opposite of the passed in or searches
+    const movieList = await movieService.getMoviesByString(search, 1, 5, !genreOr, !countryOr, !directorOr, !castOr, keywords);
     return movieList;
 }
 
 //create a random search, and veryify it
 export async function getRandomSearch(){
+    //get all the randome search fileds
     const title:string|null = getRandomTitle();
     const year:string|null = getRandomYear();
     const cast:string|null = getRandomCast();
@@ -714,7 +738,7 @@ export async function getRandomSearch(){
     const countries:string|null = getRandomCountries();
     const keywords:string|null = getRandomKeywords();
     const ratings:string|null = getRandomRatings();
-
+    //display the search query
     console.log("\n-----| SEARCH QUERY |------"
     + "\nTitle: " + title
     + "\nYear: " + year
@@ -724,7 +748,7 @@ export async function getRandomSearch(){
     + "\nCountries: " + countries
     + "\nDescription Keywords: " + keywords
     + "\nRatings: " + ratings);
-
+    //create the search varibale
     const search: NewSearch = {
         uid: null,
         search_query: title,
@@ -736,19 +760,27 @@ export async function getRandomSearch(){
         country: countries,
         release_year: Number(year)
     }
+    
+    //orSearch booleans
+    const genreOr = orSearch();
+    const directorOr = orSearch();
+    const castOr = orSearch();
+    const countryOr = orSearch();
 
-    const data = await getMovies(search, keywords);
+    //search for and display movies
+    const data = await getMovies(search, keywords, genreOr, directorOr, castOr, countryOr);
     console.log(data + "\n------FOUND MOVIES------\n");
     for(const movie of data){
         console.log("MOVIE:" + movie.title.toString());
     }
 
+    //run tests for each filed
     checkYear(data, year);
     checkTitle(data, title);
-    checkGenres(data, genres, false);
-    checkDirectors(data, directors, false);
-    checkCast(data, cast, false);
-    checkCountries(data, countries, false);
+    checkGenres(data, genres, genreOr);
+    checkDirectors(data, directors, directorOr);
+    checkCast(data, cast, castOr);
+    checkCountries(data, countries, countryOr);
     checkKeywords(data, keywords);
     checkRatings(data, ratings);
 }

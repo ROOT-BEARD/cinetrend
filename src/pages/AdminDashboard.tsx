@@ -117,8 +117,8 @@ export default function AdminDashboard(){
                 search, displays the chart if there is saerch data, otherwise display there is not data found*/}
                 {currentSearch.length > 0 ? <DataBarChart data={currentSearch}/>:<div className="h-full flex justify-center items-center">NO DATA FOUND</div>}
                 <Button className='px-25 py-7' onClick={handleSearch}><IconSearch className="size-8"/></Button>
+                <Button onClick={c=>handleTest()}>RUN TESTS</Button>
             </Card>
-            <Button onClick={c=>handleTest()}/>
         </div>
     );
 }

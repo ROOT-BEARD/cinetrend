@@ -524,7 +524,7 @@ function checkDirectors(movies:NewMovie[], directors:string|null, orSearch:boole
     //get a score which is the count of movies by defult
     let score = movies.length;
     //split the directors into an array
-    const directorList:string[] = directors.split(",").map((d)=>d.trim()).filter(Boolean) ?? [];
+    const directorList:string[] = directors.split(",").map((d)=>d.trim().toLocaleLowerCase()).filter(Boolean) ?? [];
 
     if(directorList.length == 0){
         console.log("DIRECTOR TEST SCORE: 100%")
@@ -535,27 +535,30 @@ function checkDirectors(movies:NewMovie[], directors:string|null, orSearch:boole
     if(orSearch){
         //loops for each movie
         for(const movie of movies){
-            //found is false by defult
-            let found = false;
-            //loop for each director
+            //boolean false by default
+            let found:Boolean = false;
+            //get a list of the directors in the movie
+            const movieList = movie.director?.split(",").map((d)=>d.trim().toLowerCase()).filter(Boolean) ?? [];
+            //checks to see if any director in the qeury if present, marks true and breaks if so
             for(const director of directorList){
-                //if the movie directors includes the current director, mark found as true
-                if(movie.director?.toLowerCase().includes(director.toLowerCase())){
+                if(movieList.includes(director)){
                     found = true;
                     break;
                 }
             }
-            //if no match was found subtract from the score
+            //unless it was found, decress the score
             if(!found) score--;
         }
     }else{
-        //makes sure that each movie contains all directors
+        //loops for each movie
         for(const movie of movies){
+            //get a list of the directors in the movie
+            const movieList = movie.director?.split(",").map((d)=>d.trim().toLowerCase()).filter(Boolean) ?? [];
+            //works almops the same, however it loops through director, and if it is not present in the movie list, subytract from score and break
             for(const director of directorList){
-                //if a movie is missing any genre, subtract from score, and break 
-                if(!movie.director?.toLowerCase().includes(director.toLowerCase())){
+                if(!movieList.includes(director)){
                     score--;
-                    break;   
+                    break;
                 }
             }
         }
@@ -573,7 +576,7 @@ function checkCast(movies:NewMovie[], cast:string|null, orSearch:boolean){
     //get a score which is the count of movies by defult
     let score = movies.length;
     //split the cast into an array
-    const castList:string[] = cast.split(",").map((d)=>d.trim()).filter(Boolean) ?? [];
+    const castList:string[] = cast.split(",").map((d)=>d.trim().toLowerCase()).filter(Boolean) ?? [];
     if(castList.length == 0){
         console.log("CAST TEST SCORE: 100%")
         return;
@@ -583,27 +586,29 @@ function checkCast(movies:NewMovie[], cast:string|null, orSearch:boolean){
     if(orSearch){
         //loops for each movie
         for(const movie of movies){
-            //found is false by defult
-            let found = false;
-            //loop for each cast
-            for(const cast of castList){
-                //if the movie cast includes the current cast, mark found as true
-                if(movie.cast && movie.cast.toLowerCase().includes(cast.toLowerCase().trim())){
+            //boolean false by default
+            let found:Boolean = false;
+            //get a list of the actors in the movie
+            const movieList = movie.cast?.split(",").map((d)=>d.trim().toLowerCase()).filter(Boolean) ?? [];
+            //checks to see if any actor in the qeury if present, marks true and breaks if so
+            for(const actor of castList){
+                if(movieList.includes(actor)){
                     found = true;
                     break;
                 }
             }
-            //if no match was found subtract from the score
+            //unless it was found, decress the score
             if(!found) score--;
         }
     }else{
         //makes sure that each movie contains all cast
         for(const movie of movies){
-            for(const cast of castList){
-                //if a movie is missing any genre, subtract from score, and break 
-                if(movie.cast && !movie.cast.toLowerCase().includes(cast.toLowerCase())){
+            //almost do the same, however, if there is any actor not in the query break adn subtract from score
+            const movieList = movie.cast?.split(",").map((d)=>d.trim().toLowerCase()).filter(Boolean) ?? [];
+            for(const actor of castList){
+                if(!movieList.includes(actor)){
                     score--;
-                    break;   
+                    break;
                 }
             }
         }
@@ -723,7 +728,7 @@ function checkRatings(movies:NewMovie[], ratings:string|null){
 async function getMovies(search:NewSearch, keywords:string, genreOr:boolean, directorOr:boolean, castOr:boolean, countryOr:boolean):Promise<NewMovie[]>{
     //setting the page size to 10000 ensures that it includes the full media table
     //the boolean for and search is the opposite of the passed in or searches
-    const movieList = await movieService.getMoviesByString(search, 1, 5, !genreOr, !countryOr, !directorOr, !castOr, keywords);
+    const movieList = await movieService.getMoviesByString(search, 1, 1000, !genreOr, !countryOr, !directorOr, !castOr, keywords);
     return movieList;
 }
 
